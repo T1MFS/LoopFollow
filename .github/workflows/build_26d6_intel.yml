@@ -1,0 +1,17 @@
+name: Build-26d6-Intel
+run-name: Build-26d6-Intel (${{ github.ref_name }})
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build_LoopFollow.yml
+    secrets: inherit
+    with:
+      runner: macos-26-intel
+      xcode-version: "26.6"
