@@ -151,6 +151,16 @@ Once a year, you will get an email from Apple indicating your certificate will e
     * Add them in [Users and Access](https://appstoreconnect.apple.com/access/users) on App Store Connect.
     * Add them to your TestFlight Internal Testing group.
 
+For a manual build using an alternative GitHub-hosted runner, choose
+**Build-26d3** (Xcode 26.3, Apple Silicon), **Build-26d6** (Xcode 26.6,
+Apple Silicon), or **Build-26d6-Intel** (Xcode 26.6, Intel). These use the
+same signing, secrets and TestFlight upload as the regular build; they do not
+run on a schedule. Xcode 26 compatibility has not been verified by the regular
+Xcode 27 build. Runner availability and installed Xcode versions can change;
+see [GitHub's runner images](https://github.com/actions/runner-images#available-images).
+Do not run builds for the same app simultaneously: they can select the same
+TestFlight build number.
+
 ## TestFlight and Deployment Details
 
 For more details, please refer to [LoopDocs: TestFlight Overview](https://loopkit.github.io/loopdocs/browser/tf-users) and [LoopDocs: Install on Phone](https://loopkit.github.io/loopdocs/browser/phone-install/)
