@@ -153,13 +153,33 @@ Once a year, you will get an email from Apple indicating your certificate will e
 
 For a manual build using an alternative GitHub-hosted runner, choose
 **Build-26d3** (Xcode 26.3, Apple Silicon), **Build-26d6** (Xcode 26.6,
-Apple Silicon), or **Build-26d6-Intel** (Xcode 26.6, Intel). These use the
-same signing, secrets and TestFlight upload as the regular build; they do not
-run on a schedule. Xcode 26 compatibility has not been verified by the regular
-Xcode 27 build. Runner availability and installed Xcode versions can change;
-see [GitHub's runner images](https://github.com/actions/runner-images#available-images).
-Do not run builds for the same app simultaneously: they can select the same
-TestFlight build number.
+Apple Silicon), or **Build-26d6-Intel** (Xcode 26.6, Intel). These start with
+the named runner and do not run on a schedule. The regular manual and scheduled
+builds start with Xcode 27. Xcode 26 compatibility is not guaranteed; runner
+availability and installed Xcode versions can change. See
+[GitHub's runner images](https://github.com/actions/runner-images#available-images).
+
+The master builder checks secrets and certificates, then builds and uploads to
+TestFlight. For a manual **4. Build LoopFollow**, uncheck **Validate secrets and
+check certificates before building** to skip those checks after completing them
+manually, or check **Create or update Apple identifiers** when initial setup
+requires it. Scheduled builds continue to check certificates automatically;
+identifier setup is skipped. Existing `ENABLE_NUKE_CERTS` and `FORCE_NUKE_CERTS`
+settings still control certificate renewal.
+
+Each phase gets two attempts per runner. If it fails or waits eight minutes for
+a runner, the builder cancels the queued attempt, waits for it to stop and tries
+again, falling back through Xcode 27, Xcode 26.6 on Apple Silicon and Xcode 26.6
+on Intel as needed. Attempts have a short backoff; there is no guaranteed
+low-usage time. The overall master job is limited to six hours. Follow the
+linked worker runs in the master run's log for details and build artifacts.
+
+The builder stops for manual investigation on detected signing configuration
+errors, if certificate revocation has started, or if a TestFlight upload has an
+uncertain outcome. Check the worker and
+App Store Connect before restarting; a lost GitHub dispatch response can also
+leave a worker running. Do not start other build workflows for the same app at
+the same time, as they can select the same TestFlight build number.
 
 ## TestFlight and Deployment Details
 
