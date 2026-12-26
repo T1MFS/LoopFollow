@@ -1,22 +1,24 @@
-name: Master build worker
+name: Internal - Master build worker
 run-name: "${{ inputs.phase }} on ${{ inputs.runner }} (${{ github.ref_name }})"
 
 on:
   workflow_dispatch:
     inputs:
       phase:
-        description: Build phase
+        description: Internal phase (use 4. Build LoopFollow for an automatic build)
         type: choice
         options: [validate, identifiers, certificates, build]
-        required: true
+        default: validate
       runner:
-        description: GitHub-hosted runner label
-        type: string
-        required: true
+        description: Runner (normally selected by the master builder)
+        type: choice
+        options: [xcode-27, macos-26, macos-26-intel]
+        default: xcode-27
       xcode-version:
-        description: Xcode version for the build
-        type: string
-        required: true
+        description: Xcode version (27.0 for xcode-27, 26.x for macos-26)
+        type: choice
+        options: ["27.0", "26.6", "26.3"]
+        default: "27.0"
 
 permissions:
   contents: read
